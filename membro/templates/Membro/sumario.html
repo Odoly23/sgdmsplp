@@ -1,0 +1,412 @@
+{% extends 'main/layout.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- ================= TOP ACTION ================= -->
+  <div class="card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+
+      <div class="d-flex flex-wrap align-items-center justify-content-between">
+
+        <!-- LEFT -->
+        <div>
+          <h4 class="font-weight-bold mb-1">
+            Dashboard Membru
+          </h4>
+
+          <small class="text-muted">
+            Jestaun dadus membro no relatoriu sistema
+          </small>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="d-flex flex-wrap mt-3 mt-md-0">
+
+          {% if group == 'ald' %}
+          <a class="btn btn-primary btn-sm mr-2 mb-2"
+             href="{% url 'add-mem' %}">
+            <i class="fa fa-plus-circle"></i>
+            Rejistu
+          </a>
+          {% endif %}
+
+          <a class="btn btn-success btn-sm mr-2 mb-2"
+             href="{% url 'lista-geral' %}">
+            <i class="fa fa-list"></i>
+            Lista Geral
+          </a>
+
+          <a class="btn btn-warning btn-sm mr-2 mb-2 text-white"
+             href="{% url 't-dash' %}">
+            <i class="fa fa-chart-bar"></i>
+            Sumariu
+          </a>
+
+          <!-- VOTING BUTTON -->
+          {% if group == 'postu' %}
+                      <button onclick="toggleVoting()"
+                  class="btn btn-sm mb-2 {% if status_vote.is_open %}btn-danger{% else %}btn-info{% endif %}">
+
+            {% if status_vote.is_open %}
+              <i class="fa fa-lock"></i>
+              Taka Votasaun
+            {% else %}
+              <i class="fa fa-lock-open"></i>
+              Loke Votasaun
+            {% endif %}
+
+          </button>
+          {% elif group == 'suku' %}
+            {% if status_vote.is_open %}
+              <a href="{% url 'voting-assign-delegate' %}" class="btn btn-success btn-sm mr-2 mb-2 text-white"><i class="fa fa-user-plus"></i>Delega Membro</a>
+            {% else %}
+              <a href="#" class="btn btn-secondary btn-sm mr-2 mb-2" onclick="alert('Deskulpa Compainero Sistema Taka');"><i class="fa fa-lock-open"></i>
+              Votasaun Taka</a>
+            {% endif %}
+          {% elif group == 'ald' %}
+            {% if status_vote.is_open %}
+              <a href="{% url 'voting-assign-delegate' %}">Input Dadus</a>
+            {% else %}
+              <i class="fa fa-lock-open"></i>
+              Votasaun Taka
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STATUS VOTING ================= -->
+  {% if status_vote.is_open %}
+
+  <div class="alert alert-success border-0 shadow-sm rounded-4 d-flex align-items-center mb-4">
+
+      <div class="mr-3" style="font-size:30px;">
+          <i class="fa-solid fa-circle-check"></i>
+      </div>
+
+      <div class="flex-grow-1">
+
+          <h6 class="mb-1 font-weight-bold">
+              Votasaun Agora Ativa
+          </h6>
+
+          <small>
+              Sistema votasaun loke ona no membru bele halo votu agora.
+          </small>
+
+      </div>
+
+      <a href="{% url 'voting-dashboard' %}"
+         class="btn btn-success btn-sm">
+          <i class="fa fa-chart-line"></i>
+          Hare Dashboard
+      </a>
+
+  </div>
+
+  {% else %}
+
+  <div class="alert alert-secondary border-0 shadow-sm rounded-4 d-flex align-items-center mb-4">
+
+      <div class="mr-3" style="font-size:30px;">
+          <i class="fa-solid fa-lock"></i>
+      </div>
+
+      <div class="flex-grow-1">
+
+          <h6 class="mb-1 font-weight-bold">
+              Votasaun Taka
+          </h6>
+
+          <small>
+              Sistema votasaun nia Tempo Seidauk to ate 2028.
+          </small>
+
+      </div>
+
+  </div>
+
+  {% endif %}
+
+  <!-- ================= TITLE ================= -->
+  <div class="card shadow-sm border-0 rounded-4 mb-3">
+    <div class="card-body text-center">
+
+      <h5 class="mb-0 font-weight-bold">
+        SUMARIO TOTAL DE DADOS COMPAINEIROS
+        <span class="text-primary">
+          {{ nama_lokasi|upper }}
+        </span>
+      </h5>
+
+    </div>
+  </div>
+
+  <!-- ================= TABLE ================= -->
+  <div class="card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body p-2 p-md-3">
+
+      <div class="table-responsive">
+
+        <table class="table table-hover table-bordered table-striped table-sm"
+               id="example2">
+
+          <thead class="thead-light text-center">
+
+            <tr>
+              <th rowspan="2" class="align-middle">No</th>
+
+              <th rowspan="2" class="align-middle">
+                {% if group == "postu" or group == "suku" %}
+                  SUKU
+                {% else %}
+                  Aldeia
+                {% endif %}
+              </th>
+
+              <th colspan="2">Membro</th>
+
+              <th rowspan="2" class="align-middle">
+                Total
+              </th>
+            </tr>
+
+            <tr>
+              <th>Mane</th>
+              <th>Feto</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            {% for obj in objects1 %}
+            <tr class="text-center">
+
+              <td>{{ forloop.counter }}</td>
+
+              <td class="text-left">
+                {{ obj.nama }}
+              </td>
+
+              <td>
+                <a href="{% url 'lista-membru' 'mane' obj.id %}">
+                  {{ obj.male }}
+                </a>
+              </td>
+
+              <td>
+                <a href="{% url 'lista-membru' 'feto' obj.id %}">
+                  {{ obj.female }}
+                </a>
+              </td>
+
+              <td>
+                <strong>
+                  <a href="{% url 'lista-membru' 'total' obj.id %}">
+                    {{ obj.total }}
+                  </a>
+                </strong>
+              </td>
+
+            </tr>
+            {% endfor %}
+
+          </tbody>
+
+          <tfoot class="text-center font-weight-bold">
+
+            <tr>
+              <td colspan="2">Total</td>
+              <td>{{ total_mane }}</td>
+              <td>{{ total_feto }}</td>
+              <td>{{ total_all }}</td>
+            </tr>
+
+          </tfoot>
+
+        </table>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= CHARTS ================= -->
+  <div class="row">
+
+    <div class="col-md-4 mb-3">
+      <div class="card border-0 rounded-4 shadow-sm h-100">
+
+        <div class="card-body">
+
+          <h6 class="text-muted text-uppercase small mb-3">
+            Total Dados Baseado Sexu
+          </h6>
+
+          <canvas id="cSexu"></canvas>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-8 mb-3">
+      <div class="card border-0 rounded-4 shadow-sm h-100">
+
+        <div class="card-body">
+
+          <h6 class="text-muted text-uppercase small mb-3">
+            Estado Civil
+          </h6>
+
+          <canvas id="cCivil"></canvas>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="card border-0 rounded-4 shadow-sm">
+
+        <div class="card-body">
+
+          <h6 class="text-muted text-uppercase small mb-3">
+            Baseado Tinan
+          </h6>
+
+          <canvas id="cUmur"></canvas>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="card border-0 rounded-4 shadow-sm">
+
+        <div class="card-body">
+
+          <h6 class="text-muted text-uppercase small mb-3">
+            Tinan Moris
+          </h6>
+
+          <canvas id="cTinan"></canvas>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="card border-0 rounded-4 shadow-sm">
+
+        <div class="card-body">
+
+          <h6 class="text-muted text-uppercase small mb-3">
+            Sexu no Estado Civil
+          </h6>
+
+          <canvas id="cGabung"></canvas>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="card border-0 rounded-4 shadow-sm">
+
+        <div class="card-body">
+
+          <h6 class="text-muted text-uppercase small mb-3">
+            Nivel Edukasaun
+          </h6>
+
+          <canvas id="cEdu"></canvas>
+
+        </div>
+
+      </div>
+    </div>
+    <div class="col-md-12">
+      
+      <div class="card shadow-sm border-0 mt-3">
+    <div class="card-header">
+        <strong>
+            <i class="fa fa-chart-bar"></i>
+            Grafiku Benefisiariu
+        </strong>
+    </div>
+
+    <div class="card-body">
+        <canvas id="chartPostu" height="120"></canvas>
+    </div>
+</div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block skrip %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+{% include 'chart/all.js' %}
+{% include 'chart/postu.js' %}
+</script>
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function toggleVoting() {
+
+    if (!confirm('Muda status votasaun?')) return;
+
+    const csrftoken = document.querySelector('[name=csrf-token]').content;
+
+    fetch("{% url 'voting-toggle' %}", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrftoken
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Falha koneksaun (CSRF / URL)");
+    });
+
+}
+</script>
+{% endblock %}

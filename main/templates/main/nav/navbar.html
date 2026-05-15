@@ -1,0 +1,65 @@
+{% load static %}
+<div class="topbar">
+  <div class="container">
+    <div class="tb-left">
+      <span><i class="fa-solid fa-phone fa-xs mr-1"></i> +670 77230028 / 77045042</span>
+      <span class="d-none d-sm-inline"><i class="fa-solid fa-envelope fa-xs mr-1"></i> info@partidodemocrativo.tl</span>
+    </div>
+    <div class="tb-right">
+      <span><i class="fa-solid fa-location-dot fa-xs mr-1"></i> Dili</span>
+      <strong style="color:#fff;">PD-PADA</strong>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="main-navbar">
+  <div class="container">
+    <a class="brand" href="#">
+      <img src="{% static 'Images/images.png' %}" alt="Logo PD">
+      <span>Partido Democrático</span>
+    </a>
+
+    <!-- Desktop Menu -->
+    {% if user.is_authenticated %}
+      {% if user.groups.all.0.name == 'postu' %}
+        {% include 'main/nav/Navs/admin.html' %}
+      {% elif user.groups.all.0.name == 'suku' %}
+        {% include 'main/nav/Navs/s_staff.html' %}
+      {% elif user.groups.all.0.name == 'ald' %}
+        {% include 'main/nav/Navs/ald.html' %}
+      {% elif user.groups.all.0.name == 'delegate' %}
+        {% include 'main/nav/Navs/DG.html' %}
+      {% endif %}
+    {% endif %}
+
+    <!-- ✅ Conta — hanya muncul di desktop, sembunyi di HP -->
+    <li class="dropdown d-none d-md-flex">
+      <a href="#" class="dropdown-toggle" data-toggle="dropdown"
+         aria-haspopup="true" aria-expanded="false"
+         style="display:flex;align-items:center;gap:8px;">
+        <div class="av"><i class="fa-solid fa-user fa-xs"></i></div>
+        <span>Conta</span>
+      </a>
+      <div class="dropdown-menu dropdown-menu-right">
+        <a class="dropdown-item" href="{% url 'my-profile' %}">
+          <i class="fa-solid fa-circle-user text-dark"></i> Profile
+        </a>
+        <a class="dropdown-item" href="{% url 'user-account' %}">
+          <i class="fa-solid fa-gear text-dark"></i> Minha Conta
+        </a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+    </li>
+    </ul>
+
+    <!-- Mobile hamburger -->
+    <button class="btn-ham" id="menuToggle" aria-label="Buka menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+  </div>
+</nav>

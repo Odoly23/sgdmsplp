@@ -1,0 +1,85 @@
+{% extends 'main/layout.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid px-3">
+  <div class="card border-0 rounded-4 text-center py-5 mt-3">
+    <div class="card-body">
+
+      <div class="mb-4">
+        <span style="font-size:70px;">🎉</span>
+      </div>
+
+      <h4 class="fw-bold text-success mb-2">Submete Ho Susesu!</h4>
+
+      <p class="text-muted mb-4">
+        Obrigadu! Dadus votasaun ita-boot nian<br>
+        rejistadu ona iha sistema.
+      </p>
+
+      <!-- Animasi centang -->
+      <div class="mb-4">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="38"
+                  fill="none" stroke="#198754"
+                  stroke-width="3"
+                  stroke-dasharray="240"
+                  stroke-dashoffset="240"
+                  style="animation: draw-circle 0.6s ease forwards;">
+          </circle>
+          <polyline points="20,42 34,56 60,28"
+                    fill="none" stroke="#198754"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-dasharray="60"
+                    stroke-dashoffset="60"
+                    style="animation: draw-check 0.4s ease 0.5s forwards;">
+          </polyline>
+        </svg>
+      </div>
+
+      <a href="{% url 'voting-dashboard' %}" class="btn btn-primary btn-sm me-2">
+        <i class="fa-solid fa-chart-line"></i> Haree Dashboard
+      </a>
+      <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-house"></i> Home
+      </a>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block skrip %}
+<script>
+  // Bunyi sukses
+  window.addEventListener('load', function () {
+    try {
+      const ctx = new AudioContext();
+      function beep(freq, start, duration) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.frequency.value = freq;
+        o.start(ctx.currentTime + start);
+        g.gain.setValueAtTime(0.3, ctx.currentTime + start);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
+        o.stop(ctx.currentTime + start + duration);
+      }
+      beep(523, 0.0, 0.15);   // C
+      beep(659, 0.2, 0.15);   // E
+      beep(784, 0.4, 0.3);    // G
+    } catch (e) {}
+  });
+</script>
+
+<style>
+  @keyframes draw-circle {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes draw-check {
+    to { stroke-dashoffset: 0; }
+  }
+</style>
+{% endblock %}

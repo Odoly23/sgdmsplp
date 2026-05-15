@@ -1,0 +1,276 @@
+{% extends 'main/layout.html' %}
+{% load static %}
+{% block head %}
+  <style>
+
+/* LIVE DOT */
+.dot-live{
+  width:8px;
+  height:8px;
+  background:red;
+  border-radius:50%;
+  display:inline-block;
+  animation:blink 1s infinite;
+}
+
+@keyframes blink {
+  0%,100%{opacity:1;}
+  50%{opacity:0.2;}
+}
+
+/* MOBILE FIX */
+@media (max-width:768px){
+
+  h5{font-size:16px;}
+
+  .card-body{padding:10px;}
+
+  table{font-size:12px;}
+
+  canvas{max-width:100% !important;}
+
+}
+
+</style>
+{% endblock  %}
+{% block content %}
+<div class="container-fluid px-2 px-md-3">
+
+  <!-- ================= STATUS BAR ================= -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+
+    <div class="d-flex align-items-center gap-2 mb-2 mb-md-0">
+      <h5 class="mb-0 font-weight-bold" style="font-size:18px;">
+        Dashboard Votasaun
+      </h5>
+
+      {% if status_vote.is_open %}
+      <span class="badge badge-danger d-flex align-items-center">
+        <span class="dot-live mr-1"></span> LIVE
+      </span>
+      {% else %}
+      <span class="badge badge-secondary">TAKA</span>
+      {% endif %}
+    </div>
+
+    <!-- TOGGLE BUTTON -->
+    {% if group in 'postu,admin,staff' %}
+    <button onclick="toggleVoting()" class="btn btn-sm btn-primary">
+      {% if status_vote.is_open %}
+        <i class="fa fa-lock"></i> Taka
+      {% else %}
+        <i class="fa fa-lock-open"></i> Loke
+      {% endif %}
+    </button>
+    {% endif %}
+
+  </div>
+
+  <!-- ================= CARDS ================= -->
+  <div class="row">
+
+    <div class="col-6 col-md-3 mb-3">
+      <div class="card bg-primary text-white text-center shadow-sm">
+        <div class="card-body p-2">
+          <div id="total-votes" style="font-size:22px;font-weight:bold;">
+            {{ total_votes }}
+          </div>
+          <small>Total Votu</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-3 mb-3">
+      <div class="card bg-success text-white text-center shadow-sm">
+        <div class="card-body p-2">
+          <div id="total-input" style="font-size:22px;font-weight:bold;">
+            {{ total_input }}
+          </div>
+          <small>TPS Submete</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-3 mb-3">
+      <div class="card bg-warning text-white text-center shadow-sm">
+        <div class="card-body p-2">
+          <div style="font-size:22px;font-weight:bold;">
+            {{ per_suku|length }}
+          </div>
+          <small>Total Fatin</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-3 mb-3">
+      <div class="card bg-info text-white text-center shadow-sm">
+        <div class="card-body p-2">
+          <div id="last-update" style="font-size:16px;font-weight:bold;">
+            --:--
+          </div>
+          <small>Atualizasaun</small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= CHART ================= -->
+  <div class="row">
+
+    <div class="col-md-8 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6>Votu Tuir Suku</h6>
+          <canvas id="chartVotu"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6>Distribuisaun</h6>
+          <canvas id="chartPie"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= TABLE ================= -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h6>Rezultadu</h6>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover" id="tabel-hasil">
+          <thead class="thead-light">
+            <tr>
+              <th>#</th>
+              <th>Fatin</th>
+              <th>Suku</th>
+              <th>Total</th>
+              <th>Oras</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in results %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ r.voting_place.name }}</td>
+              <td>{{ r.voting_place.village.name }}</td>
+              <td><span class="badge badge-primary">{{ r.total_votes }}</span></td>
+              <td class="text-muted">{{ r.submitted_at|date:"H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted">
+                Seidauk iha dadus
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+{% block skrip %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+let labels = {{ chart_labels|safe }};
+let data   = {{ chart_data|safe }};
+let isOpen = {{ status_vote.is_open|yesno:"true,false" }};
+
+/* ================= CHART ================= */
+const barChart = new Chart(document.getElementById('chartVotu'), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{
+      data: data,
+      backgroundColor: '#0d6efd'
+    }]
+  }
+});
+
+const pieChart = new Chart(document.getElementById('chartPie'), {
+  type: 'doughnut',
+  data: {
+    labels: labels,
+    datasets: [{
+      data: data,
+      backgroundColor: ['#0d6efd','#198754','#ffc107','#dc3545']
+    }]
+  }
+});
+
+/* ================= AUTO UPDATE ================= */
+function updateDashboard(){
+
+  fetch("{% url 'voting-realtime-api' %}")
+    .then(r=>r.json())
+    .then(d=>{
+
+      document.getElementById('total-votes').innerText = d.total_votes;
+      document.getElementById('total-input').innerText = d.total_input;
+      document.getElementById('last-update').innerText = d.timestamp;
+
+      let newLabels = d.per_suku.map(x=>x.voting_place__village__name);
+      let newData = d.per_suku.map(x=>x.total);
+
+      barChart.data.labels = newLabels;
+      barChart.data.datasets[0].data = newData;
+      barChart.update();
+
+      pieChart.data.labels = newLabels;
+      pieChart.data.datasets[0].data = newData;
+      pieChart.update();
+
+    });
+
+}
+
+/* ================= TOGGLE VOTING ================= */
+function toggleVoting(){
+
+  fetch("{% url 'voting-toggle' %}",{
+    method:'POST',
+    headers:{
+      'X-CSRFToken': getCookie('csrftoken')
+    }
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    alert(d.message);
+    location.reload();
+  });
+
+}
+
+/* CSRF */
+function getCookie(name){
+  let v=null;
+  document.cookie.split(';').forEach(c=>{
+    c=c.trim();
+    if(c.startsWith(name+'=')){
+      v=decodeURIComponent(c.substring(name.length+1));
+    }
+  });
+  return v;
+}
+
+/* AUTO REFRESH */
+if(isOpen){
+  updateDashboard();
+  setInterval(updateDashboard,15000);
+}
+
+</script>
+{% endblock  %}

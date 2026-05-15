@@ -1,0 +1,25 @@
+{% extends 'main/layout.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid px-3">
+  <div class="card border-0 rounded-4 text-center py-5 mt-3">
+    <div class="card-body">
+
+      <div class="mb-4">
+        <span style="font-size:70px;">🔒</span>
+      </div>
+
+      <h4 class="fw-bold text-danger mb-2">Votasaun Taka</h4>
+      <p class="text-muted mb-4">
+        Votasaun seidauk loke ka taka ona.<br>
+        Hein informasaun husi postu.
+      </p>
+
+      <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-house"></i> Fila Ba Home
+      </a>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

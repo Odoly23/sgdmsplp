@@ -1,0 +1,36 @@
+{% extends 'main/layout.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid px-3">
+  <div class="card border-0 rounded-4 text-center py-5 mt-3">
+    <div class="card-body">
+
+      <div class="mb-4">
+        <span style="font-size:70px;">✅</span>
+      </div>
+
+      <h4 class="fw-bold text-success mb-2">Dadus Submete Ona!</h4>
+
+      <p class="text-muted mb-1">
+        Ita-boot submete ona dadus votasaun ba:
+      </p>
+      <div class="alert alert-success d-inline-block px-4 py-2 rounded-3 mb-4">
+        <strong>{{ voting_place.name }}</strong><br>
+        <small class="text-muted">
+          {{ voting_place.village.name }} /
+          {{ voting_place.aldeia.name }}
+        </small>
+      </div>
+
+      <p class="text-muted small mb-4">
+        Input dadus dala ida de'it. La bele submete fila fali.
+      </p>
+
+      <a href="{% url 'voting-dashboard' %}" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-chart-line"></i> Haree Dashboard
+      </a>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
